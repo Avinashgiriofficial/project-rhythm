@@ -4091,7 +4091,7 @@ async function askAI() {
       mode: S.aiMode,
       status: 'err',
       errTip: e.message || 'Preview offline mode',
-      text: `### Live Status\n- **Completed:** ${m.doneStudy}h done today.\n- **Remaining:** ${m.remStudy}h study left.\n\n### Key Takeaway\n1. Focus on your next 1-hour block without distractions.\n2. Connect your live Render backend to unlock full Gemini Vision & auto-rearranging.`
+      text: `### Live Status\n- **Completed:** ${m.doneStudy}h done today.\n- **Remaining:** ${m.remStudy}h study left.\n\n### Key Takeaway\n1. Focus on your next 1-hour block without distractions.\n2. Connect your live Vercel backend to unlock full Gemini Vision & auto-rearranging.`
     });
   } finally {
     S.aiThinking = false;

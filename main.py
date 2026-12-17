@@ -7,6 +7,8 @@ import base64
 import hashlib
 import secrets
 import sqlite3
+import tempfile
+from pathlib import Path
 from typing import List, Optional, Literal
 from fastapi import FastAPI, HTTPException, Header
 from fastapi.responses import FileResponse
@@ -23,25 +25,42 @@ except ImportError:
 
 app = FastAPI(title="Project Rhythm — Adaptive AI Guardian API")
 
+BASE_DIR = Path(__file__).resolve().parent
+IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
+
 # =========================================================
 # STORAGE LAYER: POSTGRESQL (SUPABASE/NEON) WITH SQLITE FALLBACK
 # =========================================================
 
-DATABASE_URL = os.environ.get("DATABASE_URL", "").strip().strip('"').strip("'")
+_raw_db_url = os.environ.get("DATABASE_URL", "").strip().strip('"').strip("'")
+if _raw_db_url.startswith("postgres://"):
+    _raw_db_url = "postgresql://" + _raw_db_url[len("postgres://"):]
+DATABASE_URL = _raw_db_url
 USE_POSTGRES = bool(DATABASE_URL and psycopg2 is not None)
-SQLITE_PATH = os.environ.get("SQLITE_PATH", "rhythm_pilot.db")
+
+_default_sqlite = (
+    os.path.join(tempfile.gettempdir(), "rhythm_pilot.db")
+    if IS_VERCEL or not os.access(BASE_DIR, os.W_OK)
+    else str(BASE_DIR / "rhythm_pilot.db")
+)
+SQLITE_PATH = os.environ.get("SQLITE_PATH", "").strip() or _default_sqlite
+_DB_INITIALIZED = False
 
 
 def get_db_conn():
     if USE_POSTGRES:
         conn = psycopg2.connect(DATABASE_URL)
         return conn
+    db_dir = os.path.dirname(os.path.abspath(SQLITE_PATH))
+    if db_dir:
+        os.makedirs(db_dir, exist_ok=True)
     conn = sqlite3.connect(SQLITE_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 
 
 def init_db():
+    global _DB_INITIALIZED
     conn = get_db_conn()
     try:
         cur = conn.cursor()
@@ -83,11 +102,20 @@ def init_db():
                 );
             """)
         conn.commit()
+        _DB_INITIALIZED = True
     finally:
         conn.close()
 
 
-init_db()
+def ensure_db():
+    if not _DB_INITIALIZED:
+        init_db()
+
+
+try:
+    init_db()
+except Exception as _init_err:
+    print(f"[Rhythm DB] Deferred init_db after startup error: {_init_err}")
 
 
 # =========================================================
@@ -98,7 +126,7 @@ def _auth_secret() -> bytes:
     secret = (
         os.environ.get("AUTH_SECRET")
         or os.environ.get("GEMINI_API_KEY")
-        or "rhythm-pilot-dev-secret-change-in-render"
+        or "rhythm-pilot-dev-secret-change-in-production"
     ).strip()
     return secret.encode("utf-8")
 
@@ -291,7 +319,7 @@ def get_client() -> genai.Client:
     global _CLIENT, _CLIENT_KEY
     api_key = os.environ.get("GEMINI_API_KEY", "").strip().strip('"').strip("'")
     if not api_key:
-        raise HTTPException(status_code=500, detail="GEMINI_API_KEY is not configured on Render.")
+        raise HTTPException(status_code=500, detail="GEMINI_API_KEY is not configured on Vercel.")
     # Reuse a single client instance across requests to avoid repeated TLS/connection setup
     if _CLIENT is None or _CLIENT_KEY != api_key:
         _CLIENT = genai.Client(api_key=api_key)
@@ -502,9 +530,10 @@ def call_gemini_with_retry(
 
 @app.get("/")
 def serve_frontend():
-    for path in ["rhythm_planner.html", "static/rhythm_planner.html", "rhythm.html"]:
-        if os.path.exists(path):
-            return FileResponse(path)
+    for rel in ["rhythm_planner.html", "static/rhythm_planner.html", "rhythm.html"]:
+        candidate = BASE_DIR / rel
+        if candidate.exists():
+            return FileResponse(str(candidate))
     raise HTTPException(status_code=404, detail="rhythm_planner.html not found")
 
 
@@ -513,6 +542,7 @@ def health_check():
     raw_key = os.environ.get("GEMINI_API_KEY", "").strip().strip('"').strip("'")
     return {
         "status": "ok",
+        "runtime": "vercel" if IS_VERCEL else "local",
         "api_key_configured": bool(raw_key),
         "key_format_looks_valid": key_looks_valid(raw_key),
         "models": get_active_models(),
@@ -543,6 +573,7 @@ def _fetch_user_state(cur, user_id: int) -> dict:
 
 @app.post("/api/auth/signup")
 def auth_signup(req: AuthSignupRequest):
+    ensure_db()
     identifier, id_type = normalize_identifier(req.identifier)
     pw_hash = hash_password(req.password)
     now_ts = int(time.time())
@@ -591,6 +622,7 @@ def auth_signup(req: AuthSignupRequest):
 
 @app.post("/api/auth/login")
 def auth_login(req: AuthLoginRequest):
+    ensure_db()
     identifier, _ = normalize_identifier(req.identifier)
     conn = get_db_conn()
     try:
@@ -621,6 +653,7 @@ def auth_login(req: AuthLoginRequest):
 
 @app.get("/api/state")
 def get_user_state(authorization: Optional[str] = Header(default=None)):
+    ensure_db()
     payload = decode_token(authorization)
     uid = int(payload["uid"])
     conn = get_db_conn()
@@ -645,6 +678,7 @@ def get_user_state(authorization: Optional[str] = Header(default=None)):
 
 @app.put("/api/state")
 def save_user_state(body: UserStatePayload, authorization: Optional[str] = Header(default=None)):
+    ensure_db()
     payload = decode_token(authorization)
     uid = int(payload["uid"])
     now_ts = int(time.time())
@@ -692,10 +726,10 @@ def save_user_state(body: UserStatePayload, authorization: Optional[str] = Heade
 
 @app.get("/api/test-ai")
 def test_ai():
-    """Quick browser check to verify your GEMINI_API_KEY and model connection on Render."""
+    """Quick browser check to verify your GEMINI_API_KEY and model connection on Vercel."""
     raw_key = os.environ.get("GEMINI_API_KEY", "").strip().strip('"').strip("'")
     if not raw_key:
-        return {"status": "error", "detail": "GEMINI_API_KEY is missing in Render Environment Variables."}
+        return {"status": "error", "detail": "GEMINI_API_KEY is missing in Vercel Environment Variables."}
 
     client = genai.Client(api_key=raw_key)
     errors = {}
