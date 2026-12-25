@@ -82,6 +82,13 @@ def init_db():
                     updated_at BIGINT NOT NULL
                 );
             """)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS guest_states (
+                    guest_id TEXT PRIMARY KEY,
+                    state_json TEXT NOT NULL,
+                    updated_at BIGINT NOT NULL
+                );
+            """)
         else:
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS users (
@@ -99,6 +106,13 @@ def init_db():
                     state_json TEXT NOT NULL,
                     updated_at INTEGER NOT NULL,
                     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+                );
+            """)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS guest_states (
+                    guest_id TEXT PRIMARY KEY,
+                    state_json TEXT NOT NULL,
+                    updated_at INTEGER NOT NULL
                 );
             """)
         conn.commit()
@@ -122,13 +136,16 @@ except Exception as _init_err:
 # AUTH HELPERS: PBKDF2 PASSWORD HASHING & HMAC BEARER TOKENS
 # =========================================================
 
+_LOCAL_AUTH_SECRET = secrets.token_urlsafe(32)
+
+
 def _auth_secret() -> bytes:
-    secret = (
-        os.environ.get("AUTH_SECRET")
-        or os.environ.get("GEMINI_API_KEY")
-        or "rhythm-pilot-dev-secret-change-in-production"
-    ).strip()
-    return secret.encode("utf-8")
+    secret = os.environ.get("AUTH_SECRET", "").strip().strip('"').strip("'")
+    if secret:
+        return secret.encode("utf-8")
+    if IS_VERCEL:
+        raise HTTPException(status_code=500, detail="AUTH_SECRET is not configured on the server.")
+    return _LOCAL_AUTH_SECRET.encode("utf-8")
 
 
 def normalize_identifier(raw: str) -> tuple[str, str]:
@@ -203,6 +220,11 @@ class AuthLoginRequest(BaseModel):
 
 class UserStatePayload(BaseModel):
     state: dict
+
+
+class GuestStatePayload(BaseModel):
+    guest_id: str = Field(min_length=4, max_length=128)
+    state: dict = Field(default_factory=dict)
 
 
 # =========================================================
@@ -548,6 +570,7 @@ def health_check():
         "models": get_active_models(),
         "storage_backend": "postgresql" if USE_POSTGRES else "sqlite",
         "auth_ready": True,
+        "auth_secret_configured": bool(os.environ.get("AUTH_SECRET", "").strip()),
     }
 
 
@@ -722,6 +745,58 @@ def save_user_state(body: UserStatePayload, authorization: Optional[str] = Heade
         return {"status": "saved", "updated_at": now_ts, "diary_synced": diary_sync}
     finally:
         conn.close()
+
+
+def _upsert_guest_state(body: GuestStatePayload):
+    ensure_db()
+    guest_id = body.guest_id.strip()
+    if not re.match(r"^[A-Za-z0-9._:-]{4,128}$", guest_id):
+        raise HTTPException(status_code=400, detail="Invalid guest_id.")
+    now_ts = int(time.time())
+    state_obj = dict(body.state or {})
+    # Respect diary privacy: strip diary pages unless user explicitly opted into AI sync
+    diary_sync = ((state_obj.get("set") or {}).get("diarySync")) == "ai_sync"
+    if not diary_sync:
+        state_obj.pop("diary", None)
+    state_str = json.dumps(state_obj)
+
+    conn = get_db_conn()
+    try:
+        cur = conn.cursor()
+        if USE_POSTGRES:
+            cur.execute(
+                """
+                INSERT INTO guest_states (guest_id, state_json, updated_at)
+                VALUES (%s, %s, %s)
+                ON CONFLICT (guest_id) DO UPDATE
+                SET state_json = EXCLUDED.state_json, updated_at = EXCLUDED.updated_at
+                """,
+                (guest_id, state_str, now_ts),
+            )
+        else:
+            cur.execute(
+                """
+                INSERT INTO guest_states (guest_id, state_json, updated_at)
+                VALUES (?, ?, ?)
+                ON CONFLICT(guest_id) DO UPDATE
+                SET state_json = excluded.state_json, updated_at = excluded.updated_at
+                """,
+                (guest_id, state_str, now_ts),
+            )
+        conn.commit()
+        return {"status": "saved", "updated_at": now_ts, "diary_synced": diary_sync}
+    finally:
+        conn.close()
+
+
+@app.put("/api/guest-state")
+def save_guest_state_put(body: GuestStatePayload):
+    return _upsert_guest_state(body)
+
+
+@app.post("/api/guest-state")
+def save_guest_state_post(body: GuestStatePayload):
+    return _upsert_guest_state(body)
 
 
 @app.get("/api/test-ai")

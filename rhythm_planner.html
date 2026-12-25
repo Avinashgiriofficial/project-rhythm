@@ -669,37 +669,6 @@ input[type="range"]::-webkit-slider-thumb{
 .deep-grid{
   display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:20px;align-items:stretch;
 }
-@media(max-width:860px){.deep-grid{grid-template-columns:1fr}}
-.deep-card{display:flex;flex-direction:column;justify-content:space-between;gap:14px}
-.deep-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.deep-head h3{font-size:1.02rem}
-.gauge-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 0}
-.gauge-svg{width:244px;height:138px;overflow:visible}
-.deep-mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.deep-mini{background:var(--soft);border:1px solid var(--bd);border-radius:11px;padding:9px 10px}
-.deep-mini small{display:block;font-size:.66rem;color:var(--mu);text-transform:uppercase;font-weight:700;letter-spacing:.02em}
-.deep-mini b{font-family:'Plus Jakarta Sans';font-size:.96rem}
-.arch-bar{display:flex;height:11px;border-radius:99px;overflow:hidden;background:var(--soft);gap:2px}
-.arch-tbl{display:flex;flex-direction:column;gap:7px}
-.arch-row{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:8px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--bd);font-size:.78rem;
-}
-.arch-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
-.carry-chart-box{
-  background:var(--soft);border:1px solid var(--bd);border-radius:14px;padding:14px 14px 12px;
-}
-.carry-svg{width:100%;height:156px;display:block;overflow:visible}
-.carry-attrs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
-.carry-pill{
-  background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:8px 9px;text-align:center;
-}
-.carry-pill small{display:block;font-size:.66rem;color:var(--mu);font-weight:600}
-.carry-pill b{display:block;font-family:'Plus Jakarta Sans';font-size:.9rem;margin-top:2px}
-.deep-note{
-  font-size:.8rem;color:var(--mu);background:var(--soft);border:1px solid var(--bd);
-  border-radius:11px;padding:10px 12px;line-height:1.45;
-}
 @media(max-width:1020px){.deep-grid{grid-template-columns:1fr}}
 .deep-card{display:flex;flex-direction:column;justify-content:space-between;gap:12px}
 .deep-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
@@ -2391,13 +2360,7 @@ async function submitAuth() {
     if (S.set.setupComplete) goToday();
     else { go('setup'); setStep(0, 1); }
   } catch (e) {
-    S.auth = { token: 'preview_token_' + Date.now(), user: { identifier, name: name || S.set.name }, localDemo: true };
-    save('auth');
-    if (name) { S.set.name = name; save('set'); }
-    applySet();
-    toast('Signed in (Preview mode) ✓');
-    if (S.set.setupComplete) goToday();
-    else { go('setup'); setStep(0, 1); }
+    $('authErr').textContent = 'Could not reach the server. Please check your connection and try again.';
   } finally {
     btn.disabled = false;
     setAuthMode(S.authMode);
@@ -3421,7 +3384,7 @@ document.addEventListener('visibilitychange', () => {
   if (S.curView === 'stats') renderUsageUI();
 });
 window.addEventListener('beforeunload', () => {
-  tickUsage(document.hidden);
+  tickUsage(!document.hidden);
   try { localStorage.setItem(K.usage, JSON.stringify(S.usage)); } catch (e) {}
   if (!isSignedInAccount() && navigator.sendBeacon) {
     try {
@@ -3756,7 +3719,7 @@ async function checkServerHealth() {
     }
     setAiDot('err', 'Server unavailable');
   } catch (e) {
-    setAiDot('ok', 'Preview Coach Ready');
+    setAiDot('err', 'Backend unreachable — offline mode');
   }
 }
 
