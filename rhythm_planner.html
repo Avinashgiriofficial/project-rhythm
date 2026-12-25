@@ -1610,6 +1610,39 @@ input[type="range"]::-webkit-slider-thumb{
         <div class="kpi"><small>Study Backlog</small><b id="k3">0 hrs</b></div>
       </div>
 
+      <!-- BURNOUT RISK METER & NEXT-DAY CARRYOVER IMPACT (TOP AFTER KPIs) -->
+      <div class="deep-grid" id="deepGrid" style="margin-top:0;margin-bottom:18px">
+        <!-- 1. BURNOUT WARNING RISK METER -->
+        <div class="card deep-card">
+          <div class="deep-head">
+            <div>
+              <h3>Burnout Warning Risk Meter</h3>
+              <small style="color:var(--mu);font-size:.76rem">Attributes: Study load, play recovery &amp; strain streak</small>
+            </div>
+            <span class="chip ok" id="burnBadge">Safe</span>
+          </div>
+          <div class="gauge-wrap" id="burnGauge"></div>
+          <div class="deep-mini-grid" id="burnStats"></div>
+          <div class="deep-note" id="burnNote">Log study and mood check-ins to monitor early burnout signals.</div>
+        </div>
+
+        <!-- 2. NEXT-DAY CARRYOVER IMPACT CHART -->
+        <div class="card deep-card">
+          <div class="deep-head">
+            <div>
+              <h3>Next-Day Carryover Impact Chart</h3>
+              <small style="color:var(--mu);font-size:.76rem">Yesterday’s mood attribute → today’s study result</small>
+            </div>
+            <span class="chip pr" id="carryBadge">2-Day Window</span>
+          </div>
+          <div class="carry-chart-box">
+            <div id="carryChart"></div>
+            <div class="carry-attrs" id="carryAttrs"></div>
+          </div>
+          <div class="deep-note" id="carryNote">Shows average next-day study output following energized, steady, or strained days.</div>
+        </div>
+      </div>
+
       <!-- LIVE DAILY ACTIVITY HEARTBEAT MONITOR -->
       <div class="card ecg-card">
         <div class="ecg-head">
@@ -1714,39 +1747,6 @@ input[type="range"]::-webkit-slider-thumb{
         <div class="deep-note" id="archNote" style="font-size:.74rem;padding:8px 10px">Groups your days into High-Flow, Anxious Grinding, Recovery, and Slump patterns.</div>
       </div>
     </aside>
-  </div>
-
-  <!-- VERTICAL SPACE BELOW CHARTS: 2 FULL-WIDTH BALANCED VISUAL CARDS -->
-  <div class="deep-grid" id="deepGrid">
-    <!-- 1. BURNOUT WARNING RISK METER -->
-    <div class="card deep-card">
-      <div class="deep-head">
-        <div>
-          <h3>Burnout Warning Risk Meter</h3>
-          <small style="color:var(--mu);font-size:.76rem">Attributes: Study load, play recovery &amp; strain streak</small>
-        </div>
-        <span class="chip ok" id="burnBadge">Safe</span>
-      </div>
-      <div class="gauge-wrap" id="burnGauge"></div>
-      <div class="deep-mini-grid" id="burnStats"></div>
-      <div class="deep-note" id="burnNote">Log study and mood check-ins to monitor early burnout signals.</div>
-    </div>
-
-    <!-- 2. NEXT-DAY CARRYOVER IMPACT CHART -->
-    <div class="card deep-card">
-      <div class="deep-head">
-        <div>
-          <h3>Next-Day Carryover Impact Chart</h3>
-          <small style="color:var(--mu);font-size:.76rem">Yesterday’s mood attribute → today’s study result</small>
-        </div>
-        <span class="chip pr" id="carryBadge">2-Day Window</span>
-      </div>
-      <div class="carry-chart-box">
-        <div id="carryChart"></div>
-        <div class="carry-attrs" id="carryAttrs"></div>
-      </div>
-      <div class="deep-note" id="carryNote">Shows average next-day study output following energized, steady, or strained days.</div>
-    </div>
   </div>
 </section>
 
