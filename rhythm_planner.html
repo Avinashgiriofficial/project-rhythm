@@ -1098,135 +1098,6 @@ input[type="range"]::-webkit-slider-thumb{
   box-shadow:0 12px 32px rgba(0,0,0,.45);transition:.25s ease;
 }
 .toast.on{opacity:1;transform:translate(-50%,0)}
-
-/* =========================================================
-   SIMPLE MOBILE-FIRST ERGONOMICS (<= 768px ONLY; DESKTOP UNCHANGED)
-   ========================================================= */
-.nav-ai-mob,.mob-range-wrap,.diary-mob-tabs,.nav button .ni{display:none}
-
-@media(max-width:768px){
-  /* Prevent horizontal overflow & keep text cleanly wrapped */
-  .card,.kpi,.pstat,.feat,.wb-row,.wb-step,.deep-card,.msg,.day-stat,.deep-mini,.carry-pill,.arch-row,.guard-bar,.sub-bar,.auth-box,.drawer,.modal{
-    min-width:0;overflow-wrap:anywhere;
-  }
-
-  /* Compact single-row top bar */
-  .top{
-    height:58px;padding:0 12px;flex-wrap:nowrap;gap:8px;
-  }
-  .brand{font-size:1.02rem;gap:8px}
-  .logo{width:30px;height:30px;border-radius:9px}
-  .streak{padding:5px 9px;font-size:.72rem}
-  .icon-btn{width:40px;height:40px;border-radius:11px;flex-shrink:0}
-
-  /* Thumb-friendly fixed bottom navigation bar */
-  .nav{
-    position:fixed;left:0;right:0;bottom:0;z-index:45;order:initial;width:100%;
-    border-radius:0;border-width:1px 0 0 0;border-color:var(--bd);
-    padding:6px 8px calc(6px + env(safe-area-inset-bottom));
-    background:rgba(10,12,29,.95);backdrop-filter:blur(16px);
-    display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
-    box-shadow:0 -8px 28px rgba(0,0,0,.3);
-  }
-  [data-theme="light"] .nav{background:rgba(255,255,255,.95)}
-  .nav button,.nav-ai-mob{
-    display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-    min-height:46px;padding:6px 4px;border-radius:12px;border:0;background:transparent;
-    color:var(--mu);font-size:.72rem;font-weight:700;white-space:nowrap;
-  }
-  .nav button .ni,.nav-ai-mob .ni{display:block;font-size:1rem;line-height:1}
-  .nav button.on,.nav-ai-mob.on{
-    background:linear-gradient(135deg,#6d5dfc,#8b74ff);color:#fff;
-    box-shadow:0 4px 12px rgba(109,93,252,.35);
-  }
-  /* Hide floating orb on mobile so it never covers charts or cards */
-  .fab{display:none!important}
-
-  /* Room for bottom nav + safe area */
-  .view{padding:16px 12px calc(88px + env(safe-area-inset-bottom))}
-  .view.full{min-height:calc(100dvh - 58px)}
-  .d1-stage{
-    min-height:calc(100dvh - 58px);
-    padding:20px 14px calc(92px + env(safe-area-inset-bottom));
-  }
-  .toast{bottom:calc(74px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);text-align:center}
-
-  /* Prevent iOS Safari auto-zoom & ensure comfortable tap targets */
-  input[type="text"],input[type="email"],input[type="tel"],input[type="password"],input[type="time"],input[type="date"],select,textarea{
-    font-size:16px;min-height:44px;
-  }
-  .btn,.mpill,.seg button,.range-tabs button,.auth-tabs button,.ai-tool{min-height:42px}
-  .chk-btn{width:32px;height:32px;border-radius:9px}
-  .ph{margin-bottom:14px;gap:10px}
-  .ph h2{font-size:1.3rem}
-  .tr{gap:6px}
-  .card{padding:15px;border-radius:16px}
-  .hero-act .btn{width:100%;max-width:320px}
-  .d1-foot{flex-wrap:wrap}
-  .d1-foot .btn{flex:1;min-width:120px}
-  .sub-grid .btn{width:100%}
-
-  /* Analysis: mobile range switcher right under header & compact KPIs */
-  .mob-range-wrap{display:block;margin-bottom:14px}
-  .kpis{grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
-  .kpis .kpi{padding:13px 14px}
-  .kpis .kpi b{font-size:1.32rem}
-  .kpis .kpi:last-child{grid-column:1/-1}
-  .deep-grid{gap:14px;margin-bottom:14px}
-  .deep-mini-grid,.carry-attrs{grid-template-columns:repeat(3,1fr);gap:6px}
-  .deep-mini,.carry-pill{padding:7px 6px}
-  .deep-mini b,.carry-pill b{font-size:.82rem}
-  .an-side .card:nth-child(2){display:none} /* avoid duplicate range switcher inside aside */
-
-  /* My Diary: simple 1-tap Write / Pages switcher */
-  #v-diary.on{height:auto;overflow:visible;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
-  .book{min-height:0;height:auto;padding:8px;border-radius:18px}
-  .diary-mob-tabs{
-    display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;
-    padding:4px;border-radius:12px;background:var(--sf);border:1px solid var(--bd);
-  }
-  .diary-mob-tabs button{
-    min-height:40px;border:0;border-radius:9px;background:transparent;
-    color:var(--mu);font-size:.84rem;font-weight:700;
-  }
-  .diary-mob-tabs button.on{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
-  .pages{grid-template-columns:1fr;min-height:440px}
-  #book:not(.open) .diary-mob-tabs{display:none}
-  #book.open.mob-list .pg.r{display:none}
-  #book.open:not(.mob-list) .pg.l{display:none}
-  .pg.l,.pg.r{padding:16px 14px}
-  #dList{max-height:55dvh}
-  #dTa{min-height:52dvh;font-size:1.45rem;line-height:34px}
-  .cover{inset:8px}
-  .book:not(.open) .pages{min-height:360px}
-
-  /* Full-screen keyboard-safe Guide AI sheet */
-  .ai-wrap{inset:0;height:100dvh;z-index:60;border-top:0}
-  .ai-top{padding:10px 12px;gap:8px}
-  .ai-modes{
-    flex-wrap:nowrap;overflow-x:auto;width:100%;order:3;
-    -webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;
-  }
-  .ai-modes::-webkit-scrollbar{display:none}
-  .ai-modes button{white-space:nowrap;flex-shrink:0;min-height:36px;padding:6px 12px}
-  .ai-msgs{padding:14px 12px;gap:12px}
-  .msg{max-width:92%;padding:12px 14px;font-size:.92rem}
-  .ai-comp{padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
-  .ai-tool{width:42px;height:42px;flex-shrink:0}
-  .ai-bar .btn{min-height:42px;padding:0 14px}
-
-  /* Modals & Drawers */
-  .drawer,.modal{max-height:92dvh;overflow-y:auto}
-}
-
-@media(max-width:420px){
-  .user-chip{display:none!important}
-  .nav button,.nav-ai-mob{font-size:.68rem}
-  .pstats{gap:10px}
-  .pstat{padding:12px}
-  .pstat b{font-size:1.15rem}
-  .deep-mini-grid,.carry-attrs{grid-template-columns:1fr}
-}
 </style>
 </head>
 <body>
@@ -1248,10 +1119,9 @@ input[type="range"]::-webkit-slider-thumb{
   </div>
 
   <nav class="nav" aria-label="Main Navigation">
-    <button id="n-today" onclick="goToday()"><span class="ni" aria-hidden="true">📅</span><span>Today</span></button>
-    <button id="n-stats" onclick="go('stats')"><span class="ni" aria-hidden="true">📊</span><span>Analysis</span></button>
-    <button id="n-diary" onclick="go('diary')"><span class="ni" aria-hidden="true">📓</span><span>Diary</span></button>
-    <button id="n-ai-mob" class="nav-ai-mob" onclick="toggleAI()"><span class="ni" aria-hidden="true">✦</span><span>Guide AI</span></button>
+    <button id="n-today" onclick="goToday()">Today</button>
+    <button id="n-stats" onclick="go('stats')">Your’s Analysis</button>
+    <button id="n-diary" onclick="go('diary')">Diary</button>
   </nav>
 
   <div class="top-r">
@@ -1742,14 +1612,6 @@ input[type="range"]::-webkit-slider-thumb{
     </div>
   </div>
 
-  <div class="mob-range-wrap">
-    <div class="range-tabs" id="mobRangeTabs">
-      <button class="on" data-r="weekly" onclick="setRange('weekly')">Weekly</button>
-      <button data-r="monthly" onclick="setRange('monthly')">Monthly</button>
-      <button data-r="overall" onclick="setRange('overall')">Overall</button>
-    </div>
-  </div>
-
   <div class="an-layout">
     <div class="an-main">
       <!-- FIRST ROW KPIs -->
@@ -1938,10 +1800,6 @@ input[type="range"]::-webkit-slider-thumb{
   </div>
 
   <div class="book" id="book">
-    <div class="diary-mob-tabs" id="diaryMobTabs">
-      <button type="button" id="dmWrite" class="on" onclick="setDiaryMobPane('write')">✍ Write</button>
-      <button type="button" id="dmPages" onclick="setDiaryMobPane('pages')">📚 Pages</button>
-    </div>
     <div class="cover" onclick="openBook()">
       <div class="cover-in">
         <div class="cover-star" aria-hidden="true">✦</div>
@@ -3048,7 +2906,7 @@ function renderStats() {
       }).join('')
     : `<div style="color:var(--mu);font-size:.86rem;padding:24px 0">No mood records in this range yet.</div>`;
 
-  document.querySelectorAll('#rangeTabs button, #mobRangeTabs button').forEach(b => b.classList.toggle('on', b.dataset.r === r));
+  document.querySelectorAll('#rangeTabs button').forEach(b => b.classList.toggle('on', b.dataset.r === r));
   updateSampleBtn();
   renderUsageUI();
   renderCal();
@@ -3660,16 +3518,8 @@ function toggleDiaryPrivacy() {
   chooseDiaryPrivacy(next);
 }
 
-function setDiaryMobPane(pane) {
-  const showPages = pane === 'pages';
-  $('book').classList.toggle('mob-list', showPages);
-  if ($('dmWrite')) $('dmWrite').classList.toggle('on', !showPages);
-  if ($('dmPages')) $('dmPages').classList.toggle('on', showPages);
-}
-
 function openBook() {
   $('book').classList.add('open');
-  setDiaryMobPane('write');
   if ($('closeDiaryBtn')) $('closeDiaryBtn').style.display = 'inline-flex';
   const nowStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
   const d = $('dDate').value || iso();
@@ -3694,7 +3544,6 @@ function openDiaryPage(dateStr) {
   $('dCount').textContent = wc(rec.text) + ' words';
   $('dSave').textContent = '';
   renderDList();
-  if ($('book').classList.contains('open')) setDiaryMobPane('write');
 }
 
 function renderDList() {
@@ -3888,7 +3737,6 @@ async function checkServerHealth() {
 function toggleAI(force) {
   S.aiOpen = typeof force === 'boolean' ? force : !S.aiOpen;
   $('aiWrap').classList.toggle('on', S.aiOpen);
-  if ($('n-ai-mob')) $('n-ai-mob').classList.toggle('on', S.aiOpen);
   const fab = $('aiFab');
   fab.classList.toggle('close-mode', S.aiOpen);
   fab.innerHTML = S.aiOpen ? '✕' : '✦';
