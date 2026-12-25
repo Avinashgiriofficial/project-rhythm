@@ -775,16 +775,21 @@ input[type="range"]::-webkit-slider-thumb{
   max-width:740px;margin:20px auto;padding:28px;border-radius:22px;
   background:var(--sf);border:1px solid var(--bd);box-shadow:var(--sh);text-align:center;
 }
+#v-diary.on{
+  display:flex;flex-direction:column;height:calc(100vh - 66px);overflow:hidden;
+  padding-bottom:18px;animation:none;
+}
+#v-diary .ph{flex-shrink:0;margin-bottom:14px}
 .dg-opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px;text-align:left}
 @media(max-width:640px){.dg-opts{grid-template-columns:1fr}}
 .dg-card{
   padding:20px;border-radius:18px;border:1px solid var(--bd);background:var(--soft);
   transition:.22s;display:flex;flex-direction:column;gap:8px;
 }
-.dg-card:hover{border-color:var(--pr);transform:translateY(-2px);box-shadow:var(--glow)}
+.dg-card:hover{border-color:var(--pr);box-shadow:var(--glow)}
 
 .book{
-  position:relative;width:100%;min-height:576px;border-radius:22px;overflow:hidden;
+  position:relative;width:100%;flex:1;min-height:0;height:100%;border-radius:22px;overflow:hidden;
   padding:10px;background:#0b0f24;border:1px solid rgba(124,108,255,.32);
   box-shadow:0 24px 60px rgba(0,0,0,.5);
   perspective:1400px;
@@ -814,16 +819,21 @@ input[type="range"]::-webkit-slider-thumb{
 .cover-in p{color:rgba(255,255,255,.92);font-size:.86rem;font-weight:500}
 
 .pages{
-  display:grid;grid-template-columns:258px minmax(0,1fr);min-height:556px;height:100%;
+  display:grid;grid-template-columns:258px minmax(0,1fr);min-height:0;height:100%;
   border-radius:16px;overflow:hidden;border:2.5px solid #7264f8;background:#0d1027;
 }
 [data-theme="light"] .pages{background:#fffdf7;border-color:#6366f1}
-@media(max-width:760px){.pages{grid-template-columns:1fr}}
+@media(max-width:760px){
+  #v-diary.on{height:auto;overflow:visible;padding-bottom:96px}
+  .book{min-height:576px;height:auto}
+  .pages{grid-template-columns:1fr;min-height:556px}
+}
 .pg.l{
   background:linear-gradient(180deg,#141736 0%,#111430 100%);
   border-right:1px solid rgba(124,108,255,.22);
   box-shadow:inset -14px 0 24px rgba(0,0,0,.28);
   padding:22px 18px;display:flex;flex-direction:column;gap:12px;
+  min-height:0;overflow:hidden;
 }
 [data-theme="light"] .pg.l{
   background:linear-gradient(180deg,#f7f4ea 0%,#f1ede0 100%);
@@ -838,7 +848,7 @@ input[type="range"]::-webkit-slider-thumb{
   transition:transform .18s ease,box-shadow .2s ease;
 }
 .today-pg-btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(124,108,255,.48)}
-#dList{display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:420px;padding-right:2px}
+#dList{display:flex;flex-direction:column;gap:10px;overflow-y:auto;flex:1;min-height:0;padding-right:2px}
 .ditem{
   text-align:left;padding:12px 14px;border-radius:12px;
   border:1px solid rgba(148,163,184,.14);background:rgba(255,255,255,.03);color:#e2e8f0;transition:.2s;
@@ -856,6 +866,7 @@ input[type="range"]::-webkit-slider-thumb{
 .pg.r{
   position:relative;padding:24px 30px 18px 32px;display:flex;flex-direction:column;
   background:linear-gradient(90deg,rgba(0,0,0,.22) 0%,transparent 22px),#0d1027;
+  min-height:0;overflow:hidden;
 }
 [data-theme="light"] .pg.r{
   background:linear-gradient(90deg,rgba(15,23,42,.05) 0%,transparent 22px),#fffdf7;
@@ -873,11 +884,11 @@ input[type="range"]::-webkit-slider-thumb{
 }
 [data-theme="light"] .dt{background:#eef2ff;border-color:#c7d2fe;color:#4f46e5}
 .ta-wrap{
-  position:relative;flex:1;display:flex;flex-direction:column;
+  position:relative;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;
   border-left:1.5px solid rgba(255,118,102,.55);border-radius:6px;padding-left:16px;
 }
 #dTa{
-  flex:1;min-height:420px;border:0;border-radius:0;padding:0 6px;resize:none;
+  flex:1;min-height:0;height:100%;overflow-y:auto;border:0;border-radius:0;padding:0 6px;resize:none;
   font-family:'Caveat','Inter',cursive;font-size:1.68rem;font-style:italic;font-weight:600;
   line-height:36px;color:#ffffff;background-color:transparent;
   background-image:repeating-linear-gradient(transparent,transparent 35px,rgba(148,163,184,.22) 36px);
